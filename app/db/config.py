@@ -15,24 +15,21 @@
 #     SEED_DATA = "INSERT INTO name (...)" or None
 #----------------------------------------------------------------------------
 
-class CreatureTable:
+class UserTable:
 
-    NAME = "creatures"
+    NAME = "users"
 
     SCHEMA = """
-        CREATE TABLE creatures (
-            id      INTEGER PRIMARY KEY AUTOINCREMENT,
-            species TEXT NOT NULL,
-            name    TEXT NOT NULL
+        CREATE TABLE IF NOT EXISTS users (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            forename        TEXT NOT NULL,
+            surname         TEXT NOT NULL,
+            username        TEXT NOT NULL,
+            password_hash   TEXT NOT NULL
         )
     """
 
-    SEED_DATA = """
-        INSERT INTO creatures (species, name)
-        VALUES
-            ("Dragon",  "Pippa"),
-            ("Unicorn", "Barry"),
-            ("Vampire", "Helen")
+    SEED_DATA = """ 
     """
 
 # Add more table classes here...
@@ -45,9 +42,9 @@ class CreatureTable:
 # Register all of your tables by adding them to the TABLES list here:
 #
 # TABLES = [
-#     Table1,
-#     Table2,
-#     etc.
+#     UserTable,
+#     
+#    
 # ]
 #
 # Note: The table order is important - Create the tables that have
@@ -55,7 +52,7 @@ class CreatureTable:
 #----------------------------------------------------------------------------
 
 TABLES = [
-    CreatureTable,
+    UserTable,
     # Add more tables here...
 ]
 
