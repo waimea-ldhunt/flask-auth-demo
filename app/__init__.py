@@ -111,6 +111,7 @@ def process_login():
 
 
 @app.get("/logout")
+@login_required
 def logout_admin():
     session.clear()
     flash(f"You have been logged out", "success")
@@ -119,23 +120,42 @@ def logout_admin():
 #-----------------------------------------------------------
 # Creature list page - Show all the creatures
 #-----------------------------------------------------------
-@app.get("/creatures")
+@app.get("/messages")
 def show_all_creatures():
     with connect_db() as db:
         sql = """
-            SELECT id, species, name
-            FROM creatures
+            SELECT user_id, title, body
+            FROM messages
         """
         params = ()
-        creatures = db.execute(sql, params).fetchall()
+        messages = db.execute(sql, params).fetchall()
 
-        return render_template("pages/creature_list.jinja", creatures=creatures)
+        return render_template("pages/messages.jinja", messages=messages)
 
+@app.post("/post")
+def create_post():
+    title = request.form.get('title', '').strip()
+    body = request.form.get('body', '').strip()
+
+    with connect_db() as db:
+        sql = """
+            INSERT INTO messages (user_id, title, body)
+            VALUES (?, ?, ?)
+        """
+        params = (session.get('user')[0], title, body)
+        db.execute(sql, params)
+
+        flash("Message Posted.","success")
+        return redirect("Success")
+
+
+        
 
 #-----------------------------------------------------------
 # Help page - Show some help
 #-----------------------------------------------------------
 @app.get("/help")
+@login_required
 def show_help():
 
     flash("Flash test message")

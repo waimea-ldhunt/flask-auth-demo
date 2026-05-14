@@ -7,11 +7,11 @@
 
 {% block content %}
 
-    <h2>List of Creatures</h2>
+    <h2>Message Board</h2>
 
-    <section id="creatures">
+    <section id="messages">
 
-        {% for creature in creatures %}
+        {% for message in messages %}
 
             <div class="creature">
                 <h3>{{ creature.name }}</h3>
@@ -20,11 +20,26 @@
 
         {% else %}
 
-            <p>No Creatures!</p>
+            <p>No Messages!</p>
 
         {% endfor %}
 
     </section>
+
+    <h2>Post</h2>
+
+    <form method="post" action="/post">
+        <label>
+            Post Title
+            <input type="text" name="title" required>
+        </label>
+
+        <label>
+            Post Text
+            <input type="text" name="body" required>
+        </label>
+    </form>
+
 
 {% endblock %}
 

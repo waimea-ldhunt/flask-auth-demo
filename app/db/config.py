@@ -32,7 +32,19 @@ class UserTable:
     SEED_DATA = """ 
     """
 
-# Add more table classes here...
+class MessageTable:
+    NAME = "messages"
+
+    SCHEMA = """
+        CREATE TABLE IF NOT EXISTS messages (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id         INTEGER NOT NULL,
+            title           TEXT NOT NULL,
+            body            TEXT NOT NULL,
+
+            FOREIGN KEY(user_id) REFERENCES user(id)
+        )
+    """
 
 
 
