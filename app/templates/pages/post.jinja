@@ -1,0 +1,27 @@
+{#=====================================================
+  Help page
+=====================================================#}
+
+{% extends 'pages/base.jinja' %}
+
+
+{% block content %}
+
+    <h2>Edit Post</h2>
+
+    <form method="post" action="/post/{{post.id}}/update">
+      <label>
+        Post Title
+        <input type="text" name="title" value="{{post.title}}">
+      </label>
+
+      <label>
+        Post Text
+        <textarea name="body">{{post.body}}</textarea>
+      </label>
+
+      <button>Submit</button>
+    </form>
+
+{% endblock %}
+

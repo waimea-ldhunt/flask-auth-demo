@@ -15,6 +15,8 @@ from app.helpers import *
 # Create the app
 app = Flask(__name__)
 
+print(generate_password_hash("password123"))
+
 
 #===========================================================
 # App Routes Handlers
@@ -84,7 +86,7 @@ def process_login():
 
     with connect_db() as db:
         sql = """
-            SELECT id, forename, surname, password_hash
+            SELECT id, forename, surname, password_hash, is_admin
             FROM users
             WHERE username=?
         """
@@ -101,9 +103,11 @@ def process_login():
 
         session["logged_in"] = True
         session["user"] = {
+            "id": user["id"],
             "username": username,
             "forename": user["forename"],
             "surname":  user["surname"],
+            "is_admin": user["is_admin"]
         }
 
         flash("Login Successful", "success")
@@ -121,18 +125,21 @@ def logout_admin():
 # Creature list page - Show all the creatures
 #-----------------------------------------------------------
 @app.get("/messages")
+@login_required
 def show_all_creatures():
     with connect_db() as db:
         sql = """
-            SELECT user_id, title, body
+            SELECT messages.id, messages.title, messages.body, users.username
             FROM messages
+            INNER JOIN users ON messages.user_id=users.id
         """
         params = ()
         messages = db.execute(sql, params).fetchall()
 
         return render_template("pages/messages.jinja", messages=messages)
 
-@app.post("/post")
+@app.post("/post/new")
+@login_required
 def create_post():
     title = request.form.get('title', '').strip()
     body = request.form.get('body', '').strip()
@@ -142,15 +149,75 @@ def create_post():
             INSERT INTO messages (user_id, title, body)
             VALUES (?, ?, ?)
         """
-        params = (session.get('user')[0], title, body)
+        params = (session.get('user')["id"], title, body)
         db.execute(sql, params)
 
         flash("Message Posted.","success")
-        return redirect("Success")
+        return redirect("/messages")
 
+@app.get("/post/<int:id>/edit")
+@login_required
+def edit_post(id):
+    with connect_db() as db:
+        sql = """
+            SELECT id, user_id, title, body
+            FROM messages
+            WHERE id=?
+        """
+        params = (id,)
+        post = db.execute(sql, params).fetchone()
 
+        if post["user_id"] == session.get("user")["id"] or session.get("user")["is_admin"] == 1:
+            return render_template("pages/post.jinja", post=post)
+        else:
+            flash("Invalid Route","error")
+            return redirect("/messages")
+    
+@app.post("/post/<int:id>/update")
+@login_required
+def update_post(id):
+
+    title = request.form.get('title', '').strip()
+    body = request.form.get('body', '').strip()
+
+    with connect_db() as db:
+        sql = """
+            UPDATE messages
+            SET title=?, body=?
+            where id=?
+        """
+        params = (title, body, id)
+        db.execute(sql, params)
         
+        flash("Post Updated.","success")
+        return redirect("/messages")
+    
+@app.get("/post/<int:id>/delete")
+def delete_post(id):
+    with connect_db() as db:
+        sql = """
+            SELECT user_id
+            FROM messages
+            WHERE id=?
+        """
+        params = (id,)
+        post = db.execute(sql, params).fetchone()
+        if post["user_id"] == session.get("user")["id"] or session.get("user")["is_admin"] == 1:
+            
 
+            sql = """
+                DELETE FROM messages
+                WHERE id=?
+            """
+            params = (id,)
+            db.execute(sql, params)
+
+            flash("Post Deleted.","success")
+            return redirect("/messages")
+        else :
+            flash("Invalid Route","error")
+            return redirect("/messages")
+        
 #-----------------------------------------------------------
 # Help page - Show some help
 #-----------------------------------------------------------

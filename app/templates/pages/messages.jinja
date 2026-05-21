@@ -8,14 +8,23 @@
 {% block content %}
 
     <h2>Message Board</h2>
+    {% if session.user.is_admin == 1 %}
+        <h3>Admin View</h3>
+    {% endif %}
 
-    <section id="messages">
+    <section id="messageBoard">
 
         {% for message in messages %}
 
-            <div class="creature">
-                <h3>{{ creature.name }}</h3>
-                <p>Species: <strong>{{ creature.species }}</strong></p>
+            <div class="post">
+                <h3><strong>{{ message.title }}</strong> - {{message.username}}</h3>
+                <p>{{ message.body }}</p>
+                {% if message.username == session.user.username or session.user.is_admin == 1 %}
+                    <div>
+                        <a href="/post/{{message.id}}/edit"><button>Edit</button></a>
+                        <a onclick="return confirm('Are you sure you wish to delete this Message?')" href="/post/{{message.id}}/delete"><button>Delete</button></a>
+                    </div>
+                {% endif %}
             </div>
 
         {% else %}
@@ -28,7 +37,7 @@
 
     <h2>Post</h2>
 
-    <form method="post" action="/post">
+    <form method="post" action="/post/new">
         <label>
             Post Title
             <input type="text" name="title" required>
@@ -36,8 +45,10 @@
 
         <label>
             Post Text
-            <input type="text" name="body" required>
+             <textarea name="body"></textarea>
         </label>
+
+        <button>Submit</button>
     </form>
 
 

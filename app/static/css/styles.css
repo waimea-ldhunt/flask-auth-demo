@@ -4,21 +4,47 @@
 ===========================================================*/
 
 :root {
-    --text-col:         #244;
+    --base-col:         #0091ca;
+    --accent-col:       #b92cb0;
 
-    --back-col:         #dff;
-    --back-col-dark:    #bdd;
+    --base-col-lightest:color-mix(in srgb, var(--base-col), #fff 80%);
+    --base-col-lighter: color-mix(in srgb, var(--base-col), #fff 70%);
+    --base-col-light:   color-mix(in srgb, var(--base-col), #fff 50%);
+    --base-col-dark:    color-mix(in srgb, var(--base-col), #000 20%);
+    --base-col-darker:  color-mix(in srgb, var(--base-col), #000 40%);
 
-    --border-col:       #355;
+    --text-col:         #000;
+    --text-col-inv:     #fff;
 
-    --accent-col:       #e43;
+    --page-bg:          var(--base-col-lightest);
+    --area-bg:         var(--base-col-lighter);
+    --panel-bg:         var(--base-col-light);
+
+    --border-col:       var(--base-col);
+
+    --link-col:         var(--accent-col);
+
+    --button-bg:        var(var(--accent-col));
+    --button-col:       var(var(--text-col-inv));
+
+    /*  */
+
+    --padding:          1rem;
+    --padding-sm:       0.5rem;
+    --gap:              1rem;
+
+    --border-rad:       1rem;
+    --border-rad-sm:    0.8rem;
+
+    --area-width:       60rem;
+    --sect-width:       40rem;
 }
 
 
 /* Overall Layout -----------------------------------------------*/
 
 html {
-    background-color: var(--back-col);
+    background-color: var(--page-bg);
     color: var(--text-col);
 
     font-family: system-ui, sans-serif;
@@ -31,9 +57,12 @@ body {
 
 
 main {
-    max-width: 60rem;
+    max-width: var(--area-width);
     margin-inline: auto;
-    padding: 1rem;
+    padding: var(--padding);
+    display: flex;
+    flex-flow: column;
+    align-items: center;
 }
 
 
@@ -41,9 +70,9 @@ main {
 
 body > header {
     display: flex;
-    gap: 1rem;
+    gap: var(--gap);
     align-items: center;
-    padding: 1rem;
+    padding: var(--padding);
 
     .logo {
         width: 2rem;
@@ -57,10 +86,10 @@ body > header {
 
     nav {
         display: flex;
-        gap: 1rem;
+        gap: var(--gap);
 
         a {
-            color: var(--accent-col);
+            color: var(--link-col);
         }
     }
 }
@@ -84,30 +113,60 @@ main > h2 {
 
 /* Creature List --------------------------------------------------*/
 
-#creatures {
-    display: grid;
-    gap: 2rem;
-    grid-template-columns: 1fr;
+#messageBoard {
+    display: flex;
+    width: var(--area-width);
+    flex-flow: column wrap;
+    align-items: center;
+    background-color: var(--area-bg);
+    gap: var(--gap);
+    padding: var(--padding);
+    border-radius: var(--border-rad);
 
-    @media (width >= 500px) {
-        grid-template-columns: 1fr 1fr;
+    .post {
+        display: flex;
+        width: var(--sect-width);
+        flex-flow: column wrap;
+        align-items: center;
+        background-color: var(--panel-bg);
+        padding: var(--padding);
+        border-radius: var(--border-rad);
     }
 
-    @media (width >= 800px) {
-        grid-template-columns: 1fr 1fr 1fr;
-    }
-
-    .creature {
-        padding: 1rem;
-
-        background-color: var(--back-col-dark);
-        border: 2px solid var(--border-col);
-        border-radius: 0.5rem;
-
-        h3 {
-            color: var(--accent-col);
-        }
+    hr {
+        color: var(--accent-col);
     }
 }
 
+form {
+    display: flex;
+    width: var(--sect-width);
+    flex-flow: column wrap;
+    align-items: center;
+    background-color: var(--panel-bg);
+    gap: var(--gap);
+    padding: var(--padding);
+    border-radius: var(--border-rad);
 
+    label {
+        display: flex;
+        flex-flow: column wrap;
+        align-items: center;
+    }
+
+    input {
+        width: 27rem;
+    }
+
+    textarea {
+        max-width: 27rem;
+        min-width: 27rem;
+    }
+}
+
+button {
+    border-color: var(--border-col);
+    border-radius: var(--border-rad-sm);
+    background-color: var(--button-bg);
+    color: var(--button-col);
+}
