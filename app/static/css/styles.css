@@ -131,6 +131,10 @@ main > h2 {
         background-color: var(--panel-bg);
         padding: var(--padding);
         border-radius: var(--border-rad);
+
+        strong#admin {
+            color: var(--accent-col);
+        }
     }
 
     hr {

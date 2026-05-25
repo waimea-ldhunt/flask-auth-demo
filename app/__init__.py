@@ -129,7 +129,7 @@ def logout_admin():
 def show_all_creatures():
     with connect_db() as db:
         sql = """
-            SELECT messages.id, messages.title, messages.body, users.username
+            SELECT messages.id, messages.title, messages.body, users.username, users.is_admin
             FROM messages
             INNER JOIN users ON messages.user_id=users.id
         """
@@ -217,7 +217,48 @@ def delete_post(id):
         else :
             flash("Invalid Route","error")
             return redirect("/messages")
-        
+
+@app.get("/users")
+@login_required
+def show_users():
+    if session.get("user")["is_admin"] == 1:
+        with connect_db() as db:
+            sql = """
+            SELECT id, username, forename, surname, is_admin
+            FROM users
+        """
+        params = ()
+        users = db.execute(sql, params).fetchall()
+
+        return render_template("pages/users.jinja", users=users)
+
+    else:
+        flash("Invalid Route","error")
+        return redirect("/")
+
+@app.post("/user/<int:id>/permissions/update")
+@login_required
+def update_user_permissions(id):
+    admin = request.form.get("admin")
+
+    with connect_db() as db:
+        if admin == "on":
+            sql = """
+                UPDATE users
+                SET is_admin=1
+                where id=?
+            """
+            params = (id,)
+        else:
+            sql = """
+                UPDATE users
+                SET is_admin=0
+                where id=?
+            """
+            params = (id,)
+        db.execute(sql,params)
+        return redirect("/users")
+
 #-----------------------------------------------------------
 # Help page - Show some help
 #-----------------------------------------------------------

@@ -17,7 +17,11 @@
         {% for message in messages %}
 
             <div class="post">
-                <h3><strong>{{ message.title }}</strong> - {{message.username}}</h3>
+                {% if message.is_admin == 1 %}
+                    <h3><strong>{{ message.title }}</strong> - {{message.username}} <strong id="admin">(Admin)</strong></h3>
+                {% else %}
+                    <h3><strong>{{ message.title }}</strong> - {{message.username}}</h3>
+                {% endif %}
                 <p>{{ message.body }}</p>
                 {% if message.username == session.user.username or session.user.is_admin == 1 %}
                     <div>

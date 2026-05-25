@@ -1,0 +1,32 @@
+{#=====================================================
+  Creature List page
+=====================================================#}
+
+{% extends 'pages/base.jinja' %}
+
+
+{% block content %}
+
+    <h2>Users</h2>
+
+    <section id="messageBoard">
+
+        {% for user in users %}
+            <div class="post">
+                <h3><strong>{{user.username}}</strong> - {{user.forename}} {{user.surname}}</h3>
+
+                {% if user.is_admin == 1 %}
+                    <form method="post" action="/user/{{user.id}}/permissions/update">
+                        Admin <input type="checkbox" name="admin" checked onchange="this.form.submit()">
+                    </form>
+                {% else %}
+                    <form method="post" action="/user/{{user.id}}/permissions/update">
+                        Admin <input type="checkbox" name="admin" onchange="this.form.submit()">
+                    </form>
+                {% endif %}
+
+            </div>
+        {% endfor %}
+
+{% endblock %}
+
